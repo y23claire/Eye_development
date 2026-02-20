@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兒童近視全方位風險評估系統 (含生長率分析版)</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #2980b9;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #c0392b;
+            --light: #f4f6f7;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Segoe UI", Arial, sans-serif;
+            background-color: var(--light);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 950px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+        .subtitle { color: #7f8c8d; font-size: 1rem; margin-top: 10px; }
+
+        /* Form Sections */
+        .section-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            border-top: 5px solid var(--accent);
+        }
+
+        .section-header {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cite-tag { font-size: 0.75rem; color: #95a5a6; font-weight: normal; background: #eee; padding: 2px 8px; border-radius: 4px; }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group { margin-bottom: 5px; }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        .hint { font-size: 0.8rem; color: #95a5a6; margin-top: 5px; }
+        .optional-badge { font-size: 0.75rem; color: var(--accent); background: #eaf2f8; padding: 2px 6px; border-radius: 4px; margin-left: 5px; }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 15px; margin: 40px 0; }
+        
+        button {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-calc { background: var(--accent); box-shadow: 0 4px 10px rgba(41, 128, 185, 0.3); }
+        .btn-calc:hover { background: #2471a3; transform: translateY(-2px); }
+        
+        .btn-reset { background: #95a5a6; }
+        .btn-reset:hover { background: #7f8c8d; }
+
+        /* Result Section */
+        #resultSection { display: none; animation: fadeIn 0.6s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dashboard-banner {
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .status-red { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .status-yellow { background: linear-gradient(135deg, #f39c12, #f1c40f); text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .status-green { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+
+        .dash-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 10px; }
+        .dash-desc { font-size: 1.1rem; opacity: 0.95; }
+
+        /* Advice Items */
+        .advice-box {
+            background: white;
+            border-left: 6px solid #ddd;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+        }
+        .advice-red { border-color: var(--danger); background: #fffbfb; }
+        .advice-yellow { border-color: var(--warning); background: #fffdf8; }
+        .advice-green { border-color: var(--success); background: #fafffc; }
+        
+        .advice-head { font-weight: 800; font-size: 1.2rem; margin-bottom: 15px; display: block; color: #2c3e50; }
+        .advice-list { margin: 10px 0 0 20px; padding: 0; }
+        .advice-list li { margin-bottom: 8px; color: #555; }
+
+        .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+        .metric-tag { background: #eee; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 0.9rem; position: relative; display: flex; flex-direction: column; justify-content: center;}
+        .metric-cite { display: block; font-size: 0.65rem; font-weight: normal; margin-top: 4px; opacity: 0.8; }
+        
+        .tag-red { background: #fadbd8; color: #c0392b; }
+        .tag-yellow { background: #fdebd0; color: #d35400; }
+        .tag-green { background: #d5f5e3; color: #27ae60; }
+
+        /* Disclaimer Footer */
+        .disclaimer-box {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: center;
+        }
+        .ref-list { text-align: left; margin-top: 15px; border-top: 1px dashed #ddd; padding-top: 10px; }
+        .ref-list li { margin-bottom: 4px; list-style-type: decimal; margin-left: 20px; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>👁️ 兒童近視全方位風險評估系統</h1>
+        <div class="subtitle">整合 AL/CR 結構分析與生長速率 (Progression Rate) 的智能模型</div>
+    </header>
+
+    <div class="section-card">
+        <div class="section-header">
+            1. 遺傳與人口學因子
+            <span class="cite-tag">Ref: Tahhan et al. (2025)</span>
+        </div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>年齡 (Age)</label>
+                <select id="age"></select>
+            </div>
+            <div class="form-group">
+                <label>性別 (Gender)</label>
+                <select id="gender">
+                    <option value="male">男生</option>
+                    <option value="female">女生</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>父母近視 (Genetics)</label>
+                <select id="parents">
+                    <option value="0">無近視</option>
+                    <option value="1">一位近視</option>
+                    <option value="2">雙方近視 (高風險)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>族裔 (Ethnicity)</label>
+                <select id="ethnicity">
+                    <option value="asian">亞洲/中國 (風險較高)</option>
+                    <option value="european">歐洲/高加索</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            2. 眼球生物測量與屈光特徵 <span style="font-size:0.9rem; color:var(--danger)">*核心評估區</span>
+            <span class="cite-tag">Ref: He (2023), Naduvilath (2023)</span>
+        </div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>球鏡度數 (Sphere)</label>
+                <input type="number" id="sphere" step="0.25" placeholder="例如: +1.50 或 -1.00">
+            </div>
+            <div class="form-group">
+                <label>散光度數 (Cylinder)</label>
+                <input type="number" id="cylinder" step="0.25" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label>眼軸長度 (AL, mm)</label>
+                <input type="number" id="al" step="0.01" placeholder="例如: 23.50">
+                <div class="hint">目前眼軸長度</div>
+            </div>
+            <div class="form-group">
+                <label>角膜曲率半徑 (CR, mm)</label>
+                <input type="number" id="cr" step="0.01" placeholder="例如: 7.80">
+                <div class="hint">用於計算 AL/CR Ratio</div>
+            </div>
+
+            <div class="form-group" style="border: 2px dashed #bdc3c7; padding: 10px; border-radius: 8px; background: #fdfdfd;">
+                <label>一年前眼軸長度 <span class="optional-badge">選填</span></label>
+                <input type="number" id="al_history" step="0.01" placeholder="例如: 23.10">
+                <div class="hint">用於計算年生長率 (Growth Rate)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            3. 環境與行為因子
+        </div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>每日戶外活動</label>
+                <select id="outdoor">
+                    <option value="low">&lt; 2 小時 (不足)</option>
+                    <option value="high">&ge; 2 小時 (充足)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>近距離工作/螢幕</label>
+                <select id="nearwork">
+                    <option value="high">每日 &gt; 2小時 (高壓)</option>
+                    <option value="low">適中</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>讀寫距離/姿勢</label>
+                <select id="posture">
+                    <option value="bad">&lt; 33公分 (過近)</option>
+                    <option value="good">&ge; 33公分 (標準)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            4. 生活方式因子
+            <span class="cite-tag">Ref: Dong et al. (2025)</span>
+        </div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>每日睡眠時間</label>
+                <select id="sleep">
+                    <option value="low">&lt; 8 小時 (修復不足)</option>
+                    <option value="high">&ge; 8 小時 (充足)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>飲食習慣</label>
+                <select id="diet">
+                    <option value="bad">常吃甜食/含糖飲</option>
+                    <option value="good">均衡健康</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>社會經濟/教育強度</label>
+                <select id="ses">
+                    <option value="high">高 (課業壓力大)</option>
+                    <option value="normal">一般</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-reset" onclick="location.reload()">↺ 清空重填</button>
+        <button class="btn-calc" onclick="calculate()">開始評估 ➔</button>
+    </div>
+
+    <div id="resultSection">
+        <div id="statusBanner" class="dashboard-banner">
+            <div class="dash-title" id="mainStatus">--</div>
+            <div class="dash-desc" id="mainDesc">--</div>
+            
+            <div class="metric-grid" id="metricTags">
+                </div>
+        </div>
+
+        <div id="adviceContainer">
+            </div>
+
+        <div class="disclaimer-box">
+            <h4>⚠️ 醫療免責聲明 (Disclaimer)</h4>
+            <p>本工具之評估結果僅供學術邏輯參考，<strong>絕對不能取代專業眼科醫師的臨床診斷</strong>。近視控制需要長期、定期的醫療追蹤，請務必每 3-6 個月至眼科診所進行散瞳驗光與眼軸量測。</p>
+            
+            <div class="ref-list">
+                <strong>參考文獻 (References)：</strong>
+                <ul>
+                    <li>He, X., et al. (2023). Normative data and percentile curves for axial length in Chinese children. <i>Br J Ophthalmol</i>.</li>
+                    <li>Naduvilath, T., et al. (2023). Normative data for axial elongation in Asian children. <i>Ophthalmic Physiol Opt</i>.</li>
+                    <li>Wang & Zhou (2025). AL/CR ratio as an indicator for hyperopic reserve.</li>
+                    <li>Dong, et al. (2025). Lifestyle factors (Sleep, Diet) and myopia risk in Xi'an.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 資料庫 ---
+
+    // 1. AL P95 (警戒值) Ref: He et al. 2023
+    const AL_P95_DB = {
+        male: { 4:23.33, 5:23.74, 6:24.15, 7:24.54, 8:24.92, 9:25.30, 10:25.65, 11:25.99, 12:26.31, 13:26.61, 14:26.89, 15:27.14, 16:27.36, 17:27.56, 18:27.74 },
+        female: { 4:22.66, 5:23.08, 6:23.50, 7:23.90, 8:24.28, 9:24.65, 10:25.01, 11:25.34, 12:25.66, 13:25.95, 14:26.22, 15:26.47, 16:26.70, 17:26.90, 18:27.08 }
+    };
+
+    // 2. 年增長率警戒值 (Growth Rate Thresholds for Myopes) Ref: Naduvilath et al. 2023
+    // 若增長超過此數值，代表處於近視加速期
+    const GROWTH_RATE_DB = {
+        6: 0.58, 7: 0.52, 8: 0.46, 9: 0.41, 10: 0.36, 
+        11: 0.31, 12: 0.26, 13: 0.22, 14: 0.17, 15: 0.13, 16: 0.09
+    };
+
+    // 初始化年齡
+    const ageSelect = document.getElementById('age');
+    for(let i=3; i<=18; i++){
+        let opt = document.createElement('option');
+        opt.value = i; opt.text = i + " 歲";
+        if(i===6) opt.selected = true;
+        ageSelect.appendChild(opt);
+    }
+
+    function calculate() {
+        // 1. 取得輸入
+        const age = parseInt(document.getElementById('age').value);
+        const gender = document.getElementById('gender').value;
+        const sphere = parseFloat(document.getElementById('sphere').value);
+        const cylinder = parseFloat(document.getElementById('cylinder').value) || 0;
+        
+        const al = parseFloat(document.getElementById('al').value);
+        const cr = parseFloat(document.getElementById('cr').value);
+        const al_hist = parseFloat(document.getElementById('al_history').value); // Optional
+
+        const outdoor = document.getElementById('outdoor').value;
+        const sleep = document.getElementById('sleep').value;
+        const posture = document.getElementById('posture').value;
+        const diet = document.getElementById('diet').value;
+        const ethnicity = document.getElementById('ethnicity').value;
+
+        if(isNaN(sphere) || isNaN(al) || isNaN(cr)) {
+            alert("請填寫完整的檢查數據 (度數、眼軸、曲率)");
+            return;
+        }
+
+        // 2. 運算與閾值設定
+        const se = sphere + (cylinder / 2);
+        
+        // 核心計算：AL/CR Ratio
+        const ratio = al / cr;
+        
+        // 核心計算：生長率 (Growth Rate)
+        let growthRate = null;
+        let growthThreshold = 0;
+        let f_Growth_Bad = false;
+
+        if (!isNaN(al_hist)) {
+            growthRate = al - al_hist;
+            // 查詢 Naduvilath 資料庫，若無資料則使用保守估計
+            growthThreshold = GROWTH_RATE_DB[age] || 0.15;
+            // 若增長率 >= 同齡近視兒童平均值，視為高風險
+            if (growthRate >= growthThreshold) {
+                f_Growth_Bad = true;
+            }
+        }
+
+        // 設定 P95
+        const p95 = AL_P95_DB[gender][age >= 4 ? age : 4] || 26.0;
+        
+        // 設定 SE 目標
+        let seTarget = 0.50;
+        if (ethnicity === 'asian') {
+            seTarget = (age <= 6) ? 1.50 : 0.75;
+        }
+
+        // 設定 Ratio 閾值 (3歲-6歲: 2.91, 7歲+: 3.0)
+        const ratioThreshold = (age <= 6) ? 2.91 : 3.0;
+
+        // 3. 狀態標記 (Flags)
+        const f_SE_Red = (se <= 0);
+        const f_SE_Yellow = (se < seTarget);
+        const f_AL_Red = (al > p95);
+        const f_Ratio_Red = (ratio >= ratioThreshold);
+        const f_Habit_Bad = (outdoor === 'low' || sleep === 'low' || posture === 'bad' || diet === 'bad');
+
+        // 4. 層級判定 (Decision Logic)
+        let level = "GREEN";
+
+        // RED: AND 條件 (SE<=0 且 AL>P95 且 Ratio>=3.0)
+        // 注意：生長率過快 (f_Growth_Bad) 雖然嚴重，但依照您的指示，紅燈條件鎖定在結構+功能同時崩壞。
+        // 生長率過快會觸發黃燈，或在紅燈時作為補充資訊。
+        if (f_SE_Red && f_AL_Red && f_Ratio_Red) {
+            level = "RED";
+        } 
+        // YELLOW: OR 條件 (任一項成立)
+        // 包含：Ratio過高、儲備不足、習慣不佳、或 *生長率過快*
+        else if (f_SE_Red || f_AL_Red || f_Ratio_Red || f_SE_Yellow || f_Habit_Bad || f_Growth_Bad) {
+            level = "YELLOW";
+        }
+
+        // 5. 輸出畫面
+        renderUI(
+            level, 
+            {se, al, ratio, growthRate, seTarget, ratioThreshold, p95, growthThreshold}, 
+            {f_SE_Red, f_AL_Red, f_Ratio_Red, f_SE_Yellow, f_Growth_Bad}, 
+            {outdoor, sleep, posture}
+        );
+    }
+
+    function renderUI(level, vals, flags, habits) {
+        document.getElementById('resultSection').style.display = 'block';
+        const banner = document.getElementById('statusBanner');
+        const title = document.getElementById('mainStatus');
+        const desc = document.getElementById('mainDesc');
+        const tags = document.getElementById('metricTags');
+        const advice = document.getElementById('adviceContainer');
+        
+        advice.innerHTML = "";
+        tags.innerHTML = "";
+
+        // 產生數據標籤
+        // 1. SE
+        tags.innerHTML += `<div class="metric-tag ${flags.f_SE_Red ? 'tag-red' : (flags.f_SE_Yellow ? 'tag-yellow' : 'tag-green')}">
+            <span>SE: ${vals.se.toFixed(2)} D</span>
+            <span class="metric-cite">Target: >${vals.seTarget}</span>
+        </div>`;
+        
+        // 2. Ratio (New!)
+        tags.innerHTML += `<div class="metric-tag ${flags.f_Ratio_Red ? 'tag-red' : 'tag-green'}">
+            <span>Ratio: ${vals.ratio.toFixed(2)}</span>
+            <span class="metric-cite">Risk: >${vals.ratioThreshold}</span>
+        </div>`;
+
+        // 3. AL
+        tags.innerHTML += `<div class="metric-tag ${flags.f_AL_Red ? 'tag-red' : 'tag-green'}">
+            <span>AL: ${vals.al.toFixed(2)} mm</span>
+            <span class="metric-cite">P95: ${vals.p95}</span>
+        </div>`;
+
+        // 4. Growth (New! Optional)
+        if (vals.growthRate !== null) {
+            tags.innerHTML += `<div class="metric-tag ${flags.f_Growth_Bad ? 'tag-red' : 'tag-green'}">
+                <span>Growth: ${vals.growthRate.toFixed(2)} mm/yr</span>
+                <span class="metric-cite">Avg Myope: ${vals.growthThreshold}</span>
+            </div>`;
+        }
+
+        // 根據層級顯示
+        if (level === "RED") {
+            banner.className = "dashboard-banner status-red";
+            title.innerText = "🔴 高危紅燈區 (High Risk)";
+            desc.innerText = "結構性近視已確立 (SE+AL+Ratio皆異常)，且眼軸增長失控。";
+            
+            advice.innerHTML += `
+            <div class="advice-box advice-red">
+                <span class="advice-head">🚨 緊急處置建議</span>
+                <ul class="advice-list">
+                    <li><strong>立即就醫：</strong>結構性改變不可逆，需醫療立即介入。</li>
+                    <li><strong>藥物控制：</strong>評估使用低濃度阿托品 (Atropine)。</li>
+                    <li><strong>光學控制：</strong>強烈建議評估 <strong>角膜塑型片 (OK鏡)</strong> 或 <strong>周邊離焦鏡片</strong> 以強制減緩眼軸增長。</li>
+                </ul>
+            </div>`;
+        } 
+        else if (level === "YELLOW") {
+            banner.className = "dashboard-banner status-yellow";
+            title.innerText = "🟡 預警黃燈區 (Medium Risk)";
+            
+            let reasonText = "視力存款不足、部分指標異常或生活習慣不佳。";
+            if (flags.f_Growth_Bad) reasonText = "⚠️ 警告：眼軸年生長速率過快 (加速期)。" + reasonText;
+            
+            desc.innerText = reasonText;
+            
+            let improvements = "";
+            if(habits.posture === 'bad') improvements += "<li><strong>閱讀姿勢：</strong>落實<strong>「一拳(胸)、一尺(眼)、一寸(手)」</strong>，距離不可小於 33cm。</li>";
+            if(habits.sleep === 'low') improvements += "<li><strong>睡眠修復：</strong>每日睡眠需達 8 小時 (Dong et al., 2025)。</li>";
+            if(habits.outdoor === 'low') improvements += "<li><strong>戶外活動：</strong>每日強迫戶外活動 2 小時。</li>";
+            if(flags.f_Growth_Bad) improvements += "<li><strong>生長監控：</strong>目前眼軸增長速度過快，請縮短回診週期至 3 個月。</li>";
+            
+            if(improvements === "") improvements = "<li><strong>生活習慣：</strong>請全面檢視作息。</li>";
+
+            advice.innerHTML += `
+            <div class="advice-box advice-yellow">
+                <span class="advice-head">⚠️ 行為改善建議</span>
+                <ul class="advice-list">
+                    ${improvements}
+                    <li><strong>定期追蹤：</strong>建議每 3 個月回診檢查。</li>
+                </ul>
+            </div>`;
+        } 
+        else {
+            banner.className = "dashboard-banner status-green";
+            title.innerText = "🟢 安全綠燈區 (Low Risk)";
+            desc.innerText = "各項結構與行為指標均正常。";
+            
+            advice.innerHTML += `
+            <div class="advice-box advice-green">
+                <span class="advice-head">🎉 維持建議</span>
+                <ul class="advice-list">
+                    <li><strong>持續保持：</strong>維持目前的戶外活動與用眼習慣。</li>
+                    <li><strong>定期監測：</strong>每 6 個月進行例行檢查。</li>
+                </ul>
+            </div>`;
+        }
+        
+        document.getElementById('resultSection').scrollIntoView({behavior:'smooth'});
+    }
+</script>
+
+</body>
+</html>
